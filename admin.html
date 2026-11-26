@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2A1A12">
+<meta name="robots" content="noindex,nofollow">
+<title>پنل مدیریت | بوتیک شهاب</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/misc/Farsi-Digits/Vazirmatn-FD-font-face.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .adm-wrap { max-width: 1100px; margin: 20px auto; padding: 20px; }
+  .adm-card { background: #fff; border-radius: 14px; border: 1px solid var(--sh-line); padding: 22px; margin-bottom: 20px; box-shadow: var(--sh-shadow-soft); }
+  .adm-card h2 { margin-top: 0; font-size: 20px; }
+  .adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .adm-field label { font-size: 12px; font-weight: 700; color: var(--sh-ink-3); display: block; margin-bottom: 4px; }
+  .adm-field input, .adm-field select { width: 100%; padding: 8px 10px; border: 1.5px solid var(--sh-line); border-radius: 8px; font: inherit; background: var(--sh-bg); color: var(--sh-ink); outline: none; }
+  .adm-field input:focus, .adm-field select:focus { border-color: var(--sh-maroon); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { padding: 8px 10px; text-align: start; border-bottom: 1px solid var(--sh-line); font-size: 13px; }
+  th { background: var(--sh-cream); font-weight: 700; }
+  .adm-login { max-width: 420px; margin: 50px auto; padding: 30px; }
+  .adm-order { background: var(--sh-bg); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .adm-order__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+  .adm-order__tracking { display: flex; gap: 6px; margin-top: 6px; }
+  .adm-order__tracking input { flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--sh-line); font: inherit; }
+  .adm-logout { float: inline-end; }
+  .adm-save-bar { position: sticky; bottom: 0; background: linear-gradient(0deg, var(--sh-bg) 80%, transparent); padding: 14px 0; margin: -10px; }
+</style>
+</head>
+<body>
+
+<header class="sh-header">
+  <div class="sh-container sh-header__row">
+    <a href="index.html" class="sh-logo">
+      <span class="sh-logo__mark">ش</span>
+      <span class="sh-logo__name">بوتیک شهاب — پنل مدیریت</span>
+    </a>
+    <a href="index.html" class="sh-btn sh-btn--ghost sh-btn--sm">مشاهده فروشگاه</a>
+  </div>
+</header>
+
+<div class="adm-wrap" id="admWrap"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function () {
+  var $ = function (s, r) { return (r||document).querySelector(s); };
+  var LS_USER = 'shahab_admin_ok';
+  var LS_PROD = 'shahab_products_override';
+  var LS_SET  = 'shahab_settings_override';
+
+  function loadOverrides() {
+    try {
+      var p = JSON.parse(localStorage.getItem(LS_PROD) || 'null');
+      if (p) SHAHAB.products = p;
+      var s = JSON.parse(localStorage.getItem(LS_SET) || 'null');
+      if (s) Object.assign(SHAHAB.settings, s);
+    } catch (e) {}
+  }
+
+  function isLoggedIn() { return localStorage.getItem(LS_USER) === '1'; }
+
+  function renderLogin() {
+    $('#admWrap').innerHTML = [
+      '<div class="adm-card adm-login">',
+        '<h2 style="text-align:center;margin-bottom:20px">ورود به پنل مدیریت</h2>',
+        '<div class="adm-field"><label>نام کاربری</label><input id="u" value="shahab" autocomplete="username"></div>',
+        '<div class="adm-field" style="margin-top:10px"><label>رمز عبور</label><input id="p" type="password" value="1234" autocomplete="current-password"></div>',
+        '<button class="sh-btn sh-btn--primary sh-btn--block" style="margin-top:16px" id="btnLogin">ورود</button>',
+        '<p style="text-align:center;color:var(--sh-ink-3);font-size:12px;margin-top:14px">پیش‌فرض دمو: shahab / 1234</p>',
+      '</div>'
+    ].join('');
+    $('#btnLogin').onclick = function () {
+      if ($('#u').value === 'shahab' && $('#p').value === '1234') {
+        localStorage.setItem(LS_USER, '1');
+        renderPanel();
+      } else {
+        alert('نام کاربری یا رمز عبور اشتباه است.');
+      }
+    };
+  }
+
+  function renderPanel() {
+    loadOverrides();
+    var orders = [];
+    try { orders = JSON.parse(localStorage.getItem('shahab_orders') || '[]'); } catch (e) {}
+
+    $('#admWrap').innerHTML = [
+      '<div class="adm-card">',
+        '<button class="sh-btn sh-btn--ghost sh-btn--sm adm-logout" id="btnLogout">خروج</button>',
+        '<h2>تنظیمات کلی</h2>',
+        '<div class="adm-grid">',
+          '<div class="adm-field"><label>درصد تخفیف پیش‌فرض</label><input type="number" min="0" max="80" id="setDiscount" value="', SHAHAB.settings.defaultDiscount, '"></div>',
+          '<div class="adm-field"><label>شهر مبدأ (ارسال رایگان)</label><input type="text" id="setOrigin" value="', SHAHAB.settings.originCity, '"></div>',
+          '<div class="adm-field"><label>هزینه ارسال فوری</label><input type="number" id="setExpress" value="', SHAHAB.settings.shipping.express.cost, '"></div>',
+        '</div>',
+      '</div>',
+
+      '<div class="adm-card">',
+        '<h2>محصولات</h2>',
+        '<p style="color:var(--sh-ink-3);font-size:13px;margin:0 0 10px">قیمت و موجودی را ویرایش کنید. تغییرات روی فروشگاه اعمال می‌شود.</p>',
+        SHAHAB.products.map(function (p, i) {
+          var stockRows = Object.keys(p.stockMatrix).map(function (k) {
+            var parts = k.split('|');
+            return '<tr><td>' + parts[0] + '</td><td>' + parts[1] + '</td><td><input type="number" min="0" data-stock="' + p.id + '|' + k + '" value="' + p.stockMatrix[k] + '" style="width:80px"></td></tr>';
+          }).join('');
+          return [
+            '<div style="margin-bottom:20px;padding:14px;border:1px solid var(--sh-line);border-radius:10px">',
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">',
+                '<b>', p.name, '</b>',
+                '<span style="color:var(--sh-ink-3);font-size:12px">', p.category, '</span>',
+              '</div>',
+              '<div class="adm-grid">',
+                '<div class="adm-field"><label>قیمت پایه (تومان)</label><input type="number" data-price="' + p.id + '" value="' + p.basePrice + '"></div>',
+                '<div class="adm-field"><label>جنس</label><input type="text" data-fabric="' + p.id + '" value="' + (p.fabric||'') + '"></div>',
+              '</div>',
+              '<table><thead><tr><th>رنگ</th><th>سایز</th><th>موجودی</th></tr></thead><tbody>', stockRows, '</tbody></table>',
+            '</div>'
+          ].join('');
+        }).join(''),
+        '<div class="adm-save-bar"><button class="sh-btn sh-btn--primary sh-btn--block" id="btnSave">ذخیره همه تغییرات</button></div>',
+      '</div>',
+
+      '<div class="adm-card">',
+        '<h2>سفارش‌ها</h2>',
+        (orders.length === 0 ? '<p style="color:var(--sh-ink-3)">هنوز سفارشی ثبت نشده.</p>' : orders.slice().reverse().map(function (o) {
+          var hlp = SHAHAB.helpers;
+          return [
+            '<div class="adm-order">',
+              '<div class="adm-order__head"><span>', o.id, '</span><span>', hlp.fmtPrice(o.total), '</span></div>',
+              '<div style="font-size:13px;color:var(--sh-ink-3)">',
+                o.customer.fullName, ' · ', o.customer.phone, ' · ', o.customer.city,
+              '</div>',
+              '<div style="font-size:13px;margin-top:4px">',
+                o.cart.length, ' قلم · ', o.shipping.label,
+              '</div>',
+              '<div class="adm-order__tracking">',
+                '<input type="text" placeholder="کد رهگیری پست/تیپاکس" data-track="' + o.id + '" value="' + (o.tracking||'') + '">',
+                '<select data-status="' + o.id + '">',
+                  ['در انتظار','آماده‌سازی','ارسال شده','تحویل شد'].map(function (s) {
+                    return '<option' + (o.status === s ? ' selected' : '') + '>' + s + '</option>';
+                  }).join(''),
+                '</select>',
+              '</div>',
+            '</div>'
+          ].join('');
+        }).join('')),
+      '</div>'
+    ].join('');
+
+    $('#btnLogout').onclick = function () { localStorage.removeItem(LS_USER); renderLogin(); };
+
+    $('#btnSave').onclick = function () {
+      SHAHAB.settings.defaultDiscount = +$('#setDiscount').value || 0;
+      SHAHAB.settings.originCity = $('#setOrigin').value.trim() || 'تهران';
+      SHAHAB.settings.shipping.express.cost = +$('#setExpress').value || 0;
+
+      // Update products
+      document.querySelectorAll('[data-price]').forEach(function (inp) {
+        var p = SHAHAB.products.find(function (x) { return x.id === inp.dataset.price; });
+        if (p) p.basePrice = +inp.value || p.basePrice;
+      });
+      document.querySelectorAll('[data-fabric]').forEach(function (inp) {
+        var p = SHAHAB.products.find(function (x) { return x.id === inp.dataset.fabric; });
+        if (p) p.fabric = inp.value;
+      });
+      document.querySelectorAll('[data-stock]').forEach(function (inp) {
+        var parts = inp.dataset.stock.split('|');
+        var pid = parts[0];
+        var key = parts[1] + '|' + parts[2];
+        var p = SHAHAB.products.find(function (x) { return x.id === pid; });
+        if (p && p.stockMatrix) p.stockMatrix[key] = +inp.value || 0;
+      });
+
+      localStorage.setItem(LS_PROD, JSON.stringify(SHAHAB.products));
+      localStorage.setItem(LS_SET, JSON.stringify({
+        defaultDiscount: SHAHAB.settings.defaultDiscount,
+        originCity: SHAHAB.settings.originCity,
+        shipping: SHAHAB.settings.shipping
+      }));
+
+      // Update orders tracking
+      try {
+        var all = JSON.parse(localStorage.getItem('shahab_orders') || '[]');
+        document.querySelectorAll('[data-track]').forEach(function (inp) {
+          var o = all.find(function (x) { return x.id === inp.dataset.track; });
+          if (o) o.tracking = inp.value;
+        });
+        document.querySelectorAll('[data-status]').forEach(function (sel) {
+          var o = all.find(function (x) { return x.id === sel.dataset.status; });
+          if (o) o.status = sel.value;
+        });
+        localStorage.setItem('shahab_orders', JSON.stringify(all));
+      } catch (e) {}
+
+      alert('تغییرات ذخیره شد ✓');
+    };
+  }
+
+  // Init
+  if (isLoggedIn()) renderPanel(); else renderLogin();
+})();
+</script>
+</body>
+</html>
