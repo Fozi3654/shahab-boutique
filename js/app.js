@@ -128,8 +128,11 @@ function buildHeroSeasons() {
   var wrap = $('#heroSeasonsGrid');
   if (!wrap || !SHAHAB.seasonList) return;
   wrap.innerHTML = SHAHAB.seasonList.map(function (s) {
+    var iconHtml = s.iconSvg
+      ? '<span class="sh-season-card__icon" aria-hidden="true">' + s.iconSvg + '</span>'
+      : '<span class="sh-season-card__icon" aria-hidden="true">' + s.icon + '</span>';
     return '<a href="#season-' + s.slug + '" class="sh-season-card" data-season-select="' + s.slug + '">' +
-             '<span class="sh-season-card__icon" aria-hidden="true">' + s.icon + '</span>' +
+             iconHtml +
              '<span>' + s.name + '</span>' +
            '</a>';
   }).join('');
@@ -479,7 +482,7 @@ function renderProductModal() {
         ) : '',
 
         '<div class="sh-pm-row">',
-          '<span class="sh-pm-row__label">سایز <a href="#" data-info="size">راهنمای اندازه‌گیری</a></span>',
+          '<span class="sh-pm-row__label">سایز <a href="#sizeguide" data-close-modal>راهنمای سایز ←</a></span>',
           '<div class="sh-sizes">',
             p.sizes.map(function (s) {
               var avail = stockFor(p, currentColor.name, s);
@@ -761,6 +764,141 @@ function submitOrder(shipping, total) {
 }
 
 // =========================================================================
+//  SIZE GUIDE TABS — سوئیچ بین جدول‌های تی‌شرت/کاپشن/شلوار/کمربند
+// =========================================================================
+function setupSizeGuideTabs() {
+  var tabs = $$('.sh-sg-tab');
+  var panels = $$('.sh-sg-panel');
+  if (!tabs.length) return;
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      var target = t.dataset.sgTab;
+      tabs.forEach(function (x) {
+        var active = x.dataset.sgTab === target;
+        x.classList.toggle('is-active', active);
+        x.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        p.classList.toggle('is-active', p.dataset.sgPanel === target);
+      });
+    });
+  });
+}
+
+// =========================================================================
+//  SIZE GUIDE — جدول کامل راهنمای سایز بر اساس برند (برای modal — استفاده قدیمی)
+// =========================================================================
+function sizeGuideHTML() {
+  return [
+    '<div class="sh-info sh-sizeguide">',
+      '<h3>📏 راهنمای کامل سایز بوتیک شهاب</h3>',
+      '<p class="sh-sizeguide__intro">با این راهنما، بدون تردید بهترین سایز را انتخاب کنید. همه اندازه‌ها بر حسب <b>سانتی‌متر</b> هستند.</p>',
+
+      // --- نحوه اندازه‌گیری ---
+      '<details class="sh-sizeguide__howto" open>',
+        '<summary>📐 چطور خودتان را اندازه بگیرید؟</summary>',
+        '<div class="sh-sizeguide__howto-body">',
+          '<div class="sh-howto-item"><b>۱. دور سینه</b> — نوار متر را دور پهن‌ترین قسمت سینه بپیچید (زیر بغل‌ها). بدون فشار، صاف.</div>',
+          '<div class="sh-howto-item"><b>۲. دور کمر</b> — باریک‌ترین قسمت کمر، معمولاً کمی بالای ناف.</div>',
+          '<div class="sh-howto-item"><b>۳. دور باسن</b> — پهن‌ترین قسمت باسن (برای شلوار و ست).</div>',
+          '<div class="sh-howto-item"><b>۴. طول آستین</b> — از پایین شانه تا مچ دست، در حالت کمی خم.</div>',
+          '<div class="sh-howto-item"><b>۵. قد پا</b> — از کمر تا کف پا، از کنار (برای شلوار).</div>',
+          '<p class="sh-sizeguide__tip">💡 توصیه: نوار متر پارچه‌ای استفاده کنید. دوست یا عضوی از خانواده کمک کند تا اندازه دقیق‌تر باشد.</p>',
+        '</div>',
+      '</details>',
+
+      // --- تی‌شرت و پیراهن ---
+      '<h4 class="sh-sizeguide__h4">👕 تی‌شرت و پیراهن مردانه</h4>',
+      '<div class="sh-size-table-wrap">',
+        '<table class="sh-size-table">',
+          '<thead><tr><th>سایز</th><th>دور سینه</th><th>دور کمر</th><th>طول لباس</th><th>طول آستین</th></tr></thead>',
+          '<tbody>',
+            '<tr><td><b>S</b></td><td>۹۲–۹۶</td><td>۷۶–۸۰</td><td>۶۸</td><td>۲۰</td></tr>',
+            '<tr><td><b>M</b></td><td>۹۶–۱۰۰</td><td>۸۰–۸۴</td><td>۷۰</td><td>۲۱</td></tr>',
+            '<tr><td><b>L</b></td><td>۱۰۰–۱۰۴</td><td>۸۴–۸۸</td><td>۷۲</td><td>۲۲</td></tr>',
+            '<tr><td><b>XL</b></td><td>۱۰۴–۱۰۸</td><td>۸۸–۹۴</td><td>۷۴</td><td>۲۳</td></tr>',
+            '<tr><td><b>XXL</b></td><td>۱۰۸–۱۱۴</td><td>۹۴–۱۰۰</td><td>۷۶</td><td>۲۴</td></tr>',
+          '</tbody>',
+        '</table>',
+      '</div>',
+
+      // --- کاپشن ---
+      '<h4 class="sh-sizeguide__h4">🧥 کاپشن مردانه</h4>',
+      '<p class="sh-sizeguide__note">کاپشن‌ها کمی گشادتر از تی‌شرت دوخته می‌شوند تا روی لباس زیر جا بگیرند.</p>',
+      '<div class="sh-size-table-wrap">',
+        '<table class="sh-size-table">',
+          '<thead><tr><th>سایز</th><th>دور سینه</th><th>دور کمر</th><th>طول پشت</th><th>طول آستین</th></tr></thead>',
+          '<tbody>',
+            '<tr><td><b>S</b></td><td>۹۶–۱۰۰</td><td>۸۲–۸۶</td><td>۶۸</td><td>۶۲</td></tr>',
+            '<tr><td><b>M</b></td><td>۱۰۰–۱۰۴</td><td>۸۶–۹۰</td><td>۷۰</td><td>۶۳</td></tr>',
+            '<tr><td><b>L</b></td><td>۱۰۴–۱۰۸</td><td>۹۰–۹۴</td><td>۷۲</td><td>۶۴</td></tr>',
+            '<tr><td><b>XL</b></td><td>۱۰۸–۱۱۲</td><td>۹۴–۱۰۰</td><td>۷۴</td><td>۶۵</td></tr>',
+            '<tr><td><b>XXL</b></td><td>۱۱۲–۱۱۸</td><td>۱۰۰–۱۰۶</td><td>۷۶</td><td>۶۶</td></tr>',
+          '</tbody>',
+        '</table>',
+      '</div>',
+
+      // --- شلوار ---
+      '<h4 class="sh-sizeguide__h4">👖 شلوار مردانه</h4>',
+      '<p class="sh-sizeguide__note">سایز شلوار معمولاً با عدد اینچی (دور کمر) نمایش داده می‌شود. اگر بین دو سایز بودید، از اندازه دور باسن کمک بگیرید.</p>',
+      '<div class="sh-size-table-wrap">',
+        '<table class="sh-size-table">',
+          '<thead><tr><th>سایز</th><th>دور کمر</th><th>دور باسن</th><th>قد پا</th></tr></thead>',
+          '<tbody>',
+            '<tr><td><b>۳۰</b></td><td>۷۶–۷۸</td><td>۹۲–۹۴</td><td>۹۸–۱۰۰</td></tr>',
+            '<tr><td><b>۳۲</b></td><td>۸۰–۸۲</td><td>۹۶–۹۸</td><td>۱۰۰–۱۰۲</td></tr>',
+            '<tr><td><b>۳۴</b></td><td>۸۴–۸۶</td><td>۱۰۰–۱۰۲</td><td>۱۰۲–۱۰۴</td></tr>',
+            '<tr><td><b>۳۶</b></td><td>۸۸–۹۰</td><td>۱۰۴–۱۰۶</td><td>۱۰۴–۱۰۶</td></tr>',
+            '<tr><td><b>۳۸</b></td><td>۹۲–۹۴</td><td>۱۰۸–۱۱۰</td><td>۱۰۴–۱۰۶</td></tr>',
+            '<tr><td><b>۴۰</b></td><td>۹۶–۹۸</td><td>۱۱۲–۱۱۴</td><td>۱۰۴–۱۰۶</td></tr>',
+          '</tbody>',
+        '</table>',
+      '</div>',
+
+      // --- کمربند ---
+      '<h4 class="sh-sizeguide__h4">⌚ کمربند</h4>',
+      '<p class="sh-sizeguide__note">سایز کمربند = دور کمر + ۵ تا ۱۰ سانتی‌متر. برای تناسب بهتر، یه سایز بزرگ‌تر از دور کمر خودتان انتخاب کنید.</p>',
+      '<div class="sh-size-table-wrap">',
+        '<table class="sh-size-table">',
+          '<thead><tr><th>سایز کمربند</th><th>دور کمر شما</th><th>مناسب برای</th></tr></thead>',
+          '<tbody>',
+            '<tr><td><b>۸۵</b></td><td>۷۵–۸۰</td><td>سایز شلوار ۲۸–۳۰</td></tr>',
+            '<tr><td><b>۹۰</b></td><td>۸۰–۸۵</td><td>سایز شلوار ۳۰–۳۲</td></tr>',
+            '<tr><td><b>۹۵</b></td><td>۸۵–۹۰</td><td>سایز شلوار ۳۲–۳۴</td></tr>',
+            '<tr><td><b>۱۰۰</b></td><td>۹۰–۹۵</td><td>سایز شلوار ۳۴–۳۶</td></tr>',
+            '<tr><td><b>۱۰۵</b></td><td>۹۵–۱۰۰</td><td>سایز شلوار ۳۶–۳۸</td></tr>',
+            '<tr><td><b>۱۱۰</b></td><td>۱۰۰–۱۰۵</td><td>سایز شلوار ۳۸–۴۰</td></tr>',
+          '</tbody>',
+        '</table>',
+      '</div>',
+
+      // --- تفاوت بین برندها ---
+      '<h4 class="sh-sizeguide__h4">🏷️ تفاوت سایز در برندهای مختلف</h4>',
+      '<p class="sh-sizeguide__note">همه برندها از این چارت استفاده نمی‌کنند. طبق تجربه ما:</p>',
+      '<div class="sh-brand-grid">',
+        '<div class="sh-brand-card"><div class="sh-brand-card__name">🇰🇷 آسیایی / چینی</div><div class="sh-brand-card__note">Y-3 · Chrome Hearts · FCB · Honda · Adidas Originals</div><div class="sh-brand-card__rec"><b>یک سایز بزرگ‌تر بگیرید.</b> این برندها معمولاً کوچک‌تر دوخته می‌شوند.</div></div>',
+        '<div class="sh-brand-card"><div class="sh-brand-card__name">🇪🇺 اروپایی</div><div class="sh-brand-card__note">Polo · Armor of God · Keiton</div><div class="sh-brand-card__rec">مطابق چارت. سایز استاندارد خود را بگیرید.</div></div>',
+        '<div class="sh-brand-card"><div class="sh-brand-card__name">🇹🇷 ترکی</div><div class="sh-brand-card__note">Jean brands · DN Fashion</div><div class="sh-brand-card__rec">معمولاً سایز به سایز. اگر بین دو سایز بودید، کوچک‌تر را بگیرید.</div></div>',
+        '<div class="sh-brand-card"><div class="sh-brand-card__name">🇮🇷 ایرانی</div><div class="sh-brand-card__note">تولید داخل</div><div class="sh-brand-card__rec"><b>یک سایز بزرگ‌تر بگیرید.</b> اغلب برندهای داخلی کمی کوچک‌تر دوخته می‌شوند.</div></div>',
+      '</div>',
+
+      // --- نکات طلایی ---
+      '<div class="sh-sizeguide__tips">',
+        '<h4 class="sh-sizeguide__h4" style="margin-top:0">✨ نکات طلایی</h4>',
+        '<ul>',
+          '<li>بین دو سایز مردد هستید؟ <b>سایز بزرگ‌تر</b> را بگیرید — راحت‌تر و قابل اصلاح است.</li>',
+          '<li>برای بدن ورزشکاری و شانه پهن، سایز از روی <b>دور سینه</b> انتخاب کنید نه دور کمر.</li>',
+          '<li>طرح کاپشن هاوایی یا اوورسایز؟ <b>یک سایز بزرگ‌تر</b> برای افتادگی بهتر.</li>',
+          '<li>تا <b>۷ روز</b> پس از تحویل، تعویض سایز رایگان است (با حفظ برچسب و پلمب).</li>',
+          '<li>هنوز مطمئن نیستید؟ با <a href="tel:+989179070540" dir="ltr">۰۹۱۷۹۰۷۰۵۴۰</a> در تماس باشید یا به واتساپ ما پیام بدهید.</li>',
+        '</ul>',
+      '</div>',
+
+    '</div>'
+  ].join('');
+}
+
+// =========================================================================
 //  INFO MODAL
 // =========================================================================
 function openInfoModal(kind) {
@@ -776,17 +914,7 @@ function openInfoModal(kind) {
       '</ul>' +
       '<p>اگر مقصد شما در فهرست نیست، هزینه ارسال پس از تماس اعلام و در سفارش منظور می‌شود.</p>' +
       '</div>',
-    size: '<div class="sh-info"><h3>راهنمای اندازه‌گیری لباس</h3>' +
-      '<p>سایز مناسب خود را بر اساس اندازه دور سینه و دور کمر انتخاب کنید:</p>' +
-      '<ul>' +
-        '<li>S: دور سینه ۹۲–۹۶ · دور کمر ۷۶–۸۰</li>' +
-        '<li>M: دور سینه ۹۶–۱۰۰ · دور کمر ۸۰–۸۴</li>' +
-        '<li>L: دور سینه ۱۰۰–۱۰۴ · دور کمر ۸۴–۸۸</li>' +
-        '<li>XL: دور سینه ۱۰۴–۱۰۸ · دور کمر ۸۸–۹۴</li>' +
-        '<li>XXL: دور سینه ۱۰۸–۱۱۴ · دور کمر ۹۴–۱۰۰</li>' +
-      '</ul>' +
-      '<p>در صورت تردید بین دو سایز، سایز بزرگ‌تر را انتخاب کنید.</p>' +
-      '</div>',
+    size: sizeGuideHTML(),
     exchange: '<div class="sh-info"><h3>شرایط تعویض سایز</h3>' +
       '<p>تا <b>۷ روز</b> بعد از تحویل سفارش، در صورت عدم استفاده و پلمب بودن برچسب محصول، می‌توانید سایز را بدون پرداخت هزینه اضافی تعویض کنید. هزینه ارسال رفت و برگشت بر عهده مشتری است، مگر در تهران که خود بوتیک آن را پوشش می‌دهد.</p>' +
       '<p><small>شرایط دقیق تعویض پس از تحویل سفارش توسط مالک بوتیک قابل تنظیم است.</small></p>' +
@@ -829,6 +957,7 @@ document.addEventListener('DOMContentLoaded', function () {
   buildHeroSeasons();
   buildCategoryCards();
   buildFilterChips();
+  setupSizeGuideTabs();   // تب‌های جدول راهنمای سایز
   applyHashSeason();        // اگر URL شامل #season-X باشد، فیلتر اعمال شود
   updateCartBadge();
   renderCart();
