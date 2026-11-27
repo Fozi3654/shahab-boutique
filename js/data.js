@@ -261,10 +261,26 @@ SHAHAB.categoryList = [
   { slug: 'couple',    name: 'ست دونفره', cover: 'assets/banners/banner-couples.webp' }
 ];
 
-// فصل‌ها
+// فصل‌ها — آیکون‌های SVG طبیعی برای نمای حرفه‌ای
 SHAHAB.seasonList = [
-  { slug: 'spring', name: 'بهاره', icon: '🌸' },
-  { slug: 'summer', name: 'تابستانه', icon: '☀️' },
-  { slug: 'fall',   name: 'پاییزه', icon: '🍂' },
-  { slug: 'winter', name: 'زمستانه', icon: '❄️' }
+  {
+    slug: 'spring', name: 'بهاره',
+    icon: '🌸',
+    iconSvg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g><circle cx="12" cy="7.2" r="3.1" fill="#F5B8CC"/><circle cx="16.3" cy="10.5" r="3.1" fill="#F5B8CC"/><circle cx="14.8" cy="15.5" r="3.1" fill="#F5B8CC"/><circle cx="9.2" cy="15.5" r="3.1" fill="#F5B8CC"/><circle cx="7.7" cy="10.5" r="3.1" fill="#F5B8CC"/><circle cx="12" cy="12" r="2.2" fill="#F2A42E"/><circle cx="12" cy="12" r="1" fill="#D48816"/></g></svg>'
+  },
+  {
+    slug: 'summer', name: 'تابستانه',
+    icon: '☀️',
+    iconSvg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g><circle cx="12" cy="12" r="4.6" fill="#F6B73D"/><g stroke="#F6B73D" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.8" y2="12"/><line x1="4.95" y1="4.95" x2="6.6" y2="6.6"/><line x1="17.4" y1="17.4" x2="19.05" y2="19.05"/><line x1="4.95" y1="19.05" x2="6.6" y2="17.4"/><line x1="17.4" y1="6.6" x2="19.05" y2="4.95"/></g></g></svg>'
+  },
+  {
+    slug: 'fall', name: 'پاییزه',
+    icon: '🍂',
+    iconSvg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#C9532B" d="M12 2.2 L12.5 4.6 L14.4 3.6 L13.6 6.1 L16.4 5.2 L15.1 7.9 L18.3 7.5 L16 9.9 L19.2 11 L16.3 12 L17.7 13.9 L14.9 13.4 L15.3 16.2 L13 14.5 L13 17.5 L12 15.1 L11 17.5 L11 14.5 L8.7 16.2 L9.1 13.4 L6.3 13.9 L7.7 12 L4.8 11 L8 9.9 L5.7 7.5 L8.9 7.9 L7.6 5.2 L10.4 6.1 L9.6 3.6 L11.5 4.6 Z"/><line x1="12" y1="15" x2="12" y2="21.5" stroke="#7C4A1E" stroke-width="1.6" stroke-linecap="round"/></svg>'
+  },
+  {
+    slug: 'winter', name: 'زمستانه',
+    icon: '❄️',
+    iconSvg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" stroke="#5B8FBD" stroke-width="1.8" stroke-linecap="round" fill="none"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/><line x1="5.6" y1="18.4" x2="18.4" y2="5.6"/><g stroke-width="1.5"><line x1="12" y1="3.5" x2="10.3" y2="5.2"/><line x1="12" y1="3.5" x2="13.7" y2="5.2"/><line x1="12" y1="20.5" x2="10.3" y2="18.8"/><line x1="12" y1="20.5" x2="13.7" y2="18.8"/><line x1="3.5" y1="12" x2="5.2" y2="10.3"/><line x1="3.5" y1="12" x2="5.2" y2="13.7"/><line x1="20.5" y1="12" x2="18.8" y2="10.3"/><line x1="20.5" y1="12" x2="18.8" y2="13.7"/></g><circle cx="12" cy="12" r="1.8" fill="#5B8FBD" stroke="none"/></svg>'
+  }
 ];
