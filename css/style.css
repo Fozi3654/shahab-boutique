@@ -286,6 +286,13 @@ a { color: inherit; text-decoration: none; }
   object-position: center;
   display: block;
 }
+/* موبایل: عکس portrait (720×1040) با پس‌زمینه کرم برای نمایش کامل مانکن‌ها */
+@media (max-width: 700px) {
+  .sh-hero__view img {
+    object-fit: cover;
+    object-position: center center;
+  }
+}
 .sh-hero__view--outside { opacity: 1; }      /* نمای اولیه */
 .sh-hero__overlay {
   position: absolute;
